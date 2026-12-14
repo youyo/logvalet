@@ -39,7 +39,7 @@ type GlobalFlags struct {
 	Space string `short:"s" help:"specify Backlog space name directly (env: LOGVALET_SPACE)"`
 
 	// 削除済みフラグ。値が渡された場合に移行先を案内して fail-fast するためだけに
-	// 定義を残している（ヘルプ非表示・機能なし）。McpCmd の Removed* と同じ規約。
+	// 定義を残している（ヘルプ非表示・機能なし）。
 	RemovedSpaces    string `name:"spaces" hidden:"" env:"LOGVALET_SPACES"`
 	RemovedAllSpaces bool   `name:"all-spaces" hidden:"" env:"LOGVALET_ALL_SPACES"`
 
@@ -66,7 +66,7 @@ func (g *GlobalFlags) Validate() error {
 
 // removedMultiSpaceNotice は multi-space 機能撤去の移行案内。
 const removedMultiSpaceNotice = "multi-space は v0.40 で削除されました。" +
-	"複数スペースは Cloudflare MCP Server Portals にスペース毎に MCP サーバーを登録してください。"
+	"スペースごとに --profile を切り替えてください。"
 
 // validateRemovedFlags は削除済みの multi-space フラグが指定されていないかを検査する。
 func (g *GlobalFlags) validateRemovedFlags() error {

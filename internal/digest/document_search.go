@@ -42,7 +42,7 @@ type DocumentSearchDigest struct {
 type DocumentSearchOptions struct {
 	Keyword        string // スニペット抽出のアンカー語（空可）
 	Detail         string // "snippet"（既定）| "meta" | "full"
-	RequestedCount int    // CLI/MCP で指定した count（0は100として扱う）
+	RequestedCount int    // CLI で指定した count（0は100として扱う）
 	Offset         int    // 今回のオフセット（next_offset 計算用）
 }
 

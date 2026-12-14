@@ -27,8 +27,8 @@ func TestGlobalFlags_RemovedSpacesFlags(t *testing.T) {
 			if !strings.Contains(err.Error(), tc.flag) {
 				t.Errorf("エラーに %s を含むべき: %v", tc.flag, err)
 			}
-			if !strings.Contains(err.Error(), "Portals") {
-				t.Errorf("エラーに移行先 (Portals) の案内を含むべき: %v", err)
+			if !strings.Contains(err.Error(), "--profile") {
+				t.Errorf("エラーに移行先 (--profile) の案内を含むべき: %v", err)
 			}
 		})
 	}

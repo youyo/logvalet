@@ -12,7 +12,6 @@ RUN CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} \
 
 FROM gcr.io/distroless/base-debian12:nonroot
 COPY --from=builder /logvalet /logvalet
-EXPOSE 8080
 USER nonroot:nonroot
 ENTRYPOINT ["/logvalet"]
-CMD ["mcp", "--host", "0.0.0.0"]
+CMD ["--help"]
