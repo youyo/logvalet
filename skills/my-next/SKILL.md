@@ -77,7 +77,7 @@ lv issue list --assignee me --status not-closed --due-date ${TODAY}:${END_DATE} 
 ```
 
 ```bash
-lv watching list --user-id me -f md
+lv watching list me -f md
 ```
 
 ### Step 3: Format output
@@ -124,9 +124,9 @@ This is a display-only skill. No questions, no writes.
 - `--due-date ${TODAY}:${END_DATE}` returns items within the computed date range
 - If any command returns no items, show "なし" in that section
 - Output is cross-project — no `--project-key` filter is used
-- `lv watching list --user-id me` returns all watched issues regardless of status. The skill filters to `not-closed` only
+- Filter closed issues out of the Watch section after retrieval.
 - Watched issues represent work you care about even without being the assignee — blocked dependencies, pending reviews, cross-team items
-- **If Watch CLI (M17) is not yet implemented**, skip the ウォッチ中 section and display only assigned issues
+- ウォッチ一覧は既定20件。必要に応じて `--offset 20`, `--offset 40` と空になるまで進める。取得失敗・途中終了時は未確認分を「なし」と扱わない。
 
 ---
 
