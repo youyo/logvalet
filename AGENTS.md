@@ -14,7 +14,7 @@
 
 ## 技術スタック
 
-- Go 1.26.1
+- Go 1.26.12
 - CLI: Kong
 - MCP: `github.com/modelcontextprotocol/go-sdk` (公式 Go SDK)
 - OAuth / 認証: `internal/auth`, `internal/credentials`, `internal/transport/http`
@@ -38,7 +38,7 @@
 
 ## 開発コマンド
 
-Go は `go.mod` / `mise.toml` ともに `1.26.1`。
+Go は `go.mod` / `mise.toml` ともに `1.26.12`。
 
 - Build: `mise run build`（実体: `go build -o logvalet ./cmd/logvalet/`）
 - Unit test: `mise run test`（実体: `go test ./...`）
