@@ -83,15 +83,14 @@ lv user workload PROJECT_KEY --days DAYS [--exclude-status "STATUS1,STATUS2"] -f
 
 **Optional: ウォッチ課題データ**
 
-ウォッチされている課題が停滞していることは「多くの人が気にしているのに進んでいない」という強いシグナルになる。
+自分が注目する課題の停滞を確認する。チーム全体の関心度は推定しない。
 Watch CLI が利用可能な場合、以下も並列で取得する:
 
 ```bash
-lv watching list --user-id me -f json
+lv watching list me -f json
 ```
 
-このデータは Step 4 で停滞課題と突合し、ウォッチされている停滞課題を特定するために使用する。
-Watch CLI（M17）が未実装の場合、このステップはスキップする。
+このデータは Step 4 で停滞課題と突合し、自分がウォッチしている停滞課題を特定するために使用する。
 
 ### Step 4: Format output
 
@@ -169,7 +168,7 @@ If the user wants to act on findings (update an issue, reassign, etc.), switch t
 - `--include-comments` adds comment analysis for deeper blocker detection but is slower
 - If any section returns no items, show "なし" in that section
 - ウォッチ課題の停滞チェックは、`watching list` と `issue stale` の結果を突合して行う。ウォッチ一覧に含まれる課題キーが停滞課題リストにも存在する場合、それはウォッチ中の停滞課題として報告する
-- Watch CLI（M17）が未実装の場合、ウォッチ関連セクションはスキップし、既存のヘルスチェックのみ実施する
+- ウォッチ一覧は既定20件。必要に応じて `--offset 20`, `--offset 40` と空になるまで進める。取得失敗・途中終了時は未確認分を「なし」と扱わない。
 
 ---
 

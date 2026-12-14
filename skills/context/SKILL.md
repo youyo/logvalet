@@ -31,7 +31,7 @@ Use `logvalet-context` when you need to:
 - prepare a summary of an issue for a PR description, standup update, or report
 - decide whether an issue needs escalation, reassignment, or status change
 
-`logvalet-context` is more issue-focused than `digest --issue`. Use it when a single issue is the center of attention.
+`logvalet-context` is more issue-focused than `digest unified --issue`. Use it when a single issue is the center of attention.
 
 ---
 
@@ -67,7 +67,7 @@ This returns a rich context object including:
 If the user wants broader project context around the issue, also run:
 
 ```bash
-lv digest --issue ISSUE_KEY --since 30d
+lv digest unified --issue ISSUE_KEY --since YYYY-MM-DD
 ```
 
 Run in parallel with Step 2 if both are needed.
@@ -100,7 +100,7 @@ Present the context in a human-readable summary:
 - マイルストーン: MilestoneName
 
 ### ウォッチ情報
-- ウォッチ中: はい / いいえ（自分がこの課題をウォッチしているか）
+- ウォッチ中: はい / いいえ / 未確認（自分がこの課題をウォッチしているか）
 ```
 
 ### Step 5: Suggest next actions
@@ -123,9 +123,9 @@ Always ask before writing.
 - `related_issues` is included by default; skip it with `--no-include-related-issues` when you only need the core context and want fewer API calls
 - If the issue key resolves to a 404, check for typos or confirm the project key is correct with `lv project list`
 - Use `--format md` for human-readable output, default JSON for agent pipelines
-- ウォッチ情報は `lv watching list --user-id me -f json` から取得し、対象課題キーが含まれているか確認する
+- ウォッチ情報は `lv watching list me -f json` から取得し、対象課題キーが含まれているか確認する
 - 課題のコンテキストを把握する際に「自分がウォッチしているか」は関心度の指標になる
-- Watch CLI（M17）が未実装の場合、ウォッチ関連の表示はスキップする
+- ウォッチ一覧は既定20件。必要に応じて `--offset 20`, `--offset 40` と空になるまで進める。取得失敗・途中終了時は未確認分を「なし」と扱わない。
 
 ---
 

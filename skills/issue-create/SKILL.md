@@ -74,18 +74,18 @@ Ask about optional fields **in a single question** (not one-by-one). Present the
 
 Optional fields:
 - `--description` — issue body text
-- `--assignee` — user ID or name (use `lv user list -f md` if needed)
-- `--priority` — name or ID (default: "normal"). Values: 高/中/低 or high/normal/low
+- `--assignee` — numeric user ID (use `lv user list -f md` if needed)
+- `--priority` — name or ID (default: "normal"). Use the exact Backlog priority name or its numeric ID.
 - `--due-date` — YYYY-MM-DD format
 - `--start-date` — YYYY-MM-DD format
-- `--issue-type` — name or ID (use `lv meta status PROJECT_KEY` if user needs to see options)
+- `--issue-type` — project issue type name or ID; omit to use the default. Statuses are not issue types.
 - `--category` — name or ID, multiple allowed (use `lv meta category PROJECT_KEY` if needed)
 - `--milestone` — name or ID, multiple allowed (use `lv meta version PROJECT_KEY` if needed)
 - `--parent-issue-id` — parent issue ID for sub-tasks
 
 ### Step 4: Resolve metadata (if needed)
 
-If the user needs to see available options for issue-type, category, milestone, or assignee:
+If the user needs to see available options for category, milestone, or assignee:
 
 ```bash
 lv meta category PROJECT_KEY -f md
@@ -101,7 +101,7 @@ Run these only when the user explicitly asks or is unsure about available values
 
 ```bash
 lv issue create --project-key PROJ --summary "..." \
-  [--description "..."] [--assignee USER_ID] [--priority normal] \
+  [--description "..."] [--assignee USER_ID] [--priority PRIORITY_ID] \
   [--due-date YYYY-MM-DD] [--issue-type "タスク"] \
   [--category "カテゴリ名"] [--milestone "マイルストーン名"] \
   --dry-run
@@ -115,7 +115,7 @@ After user confirms, run the same command **without** `--dry-run`:
 
 ```bash
 lv issue create --project-key PROJ --summary "..." \
-  [--description "..."] [--assignee USER_ID] [--priority normal] \
+  [--description "..."] [--assignee USER_ID] [--priority PRIORITY_ID] \
   [--due-date YYYY-MM-DD] [--issue-type "タスク"] \
   [--category "カテゴリ名"] [--milestone "マイルストーン名"]
 ```

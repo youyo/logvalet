@@ -4,7 +4,7 @@ description: >
   Backlog 向け LLM-first CLI「logvalet」の PM メタモデル。
   全スキルの使い方・組み合わせ・ワークフローを案内するハブスキル。
   TRIGGER when: user asks "logvaletって何", "どのスキルを使えばいい", "backlogの操作方法",
-  "logvalet help", "スキル一覧", "ワークフロー", "logvaletの使い方",
+  "前回からの課題差分", "activity changes", "logvalet help", "スキル一覧", "ワークフロー", "logvaletの使い方",
   "Backlogで何ができる", "課題管理のやり方", "タスク管理の方法",
   "backlog.com の操作", "プロジェクト管理をやりたい", "PM ワークフロー",
   "logvalet commands", "available skills", "what can logvalet do".
@@ -121,9 +121,28 @@ logvalet issue create --project-key PROJ --summary "構成図の更新" --engage
 - 初期設定: `logvalet configure`
 - 各コマンドの詳細は個別スキルを参照
 
+## 前回からの課題差分（CLI 直接操作）
+
+初回だけ最新地点を取得する。過去の課題は返らない。
+
+```bash
+lv activity changes --project OPS --init -f json
+```
+
+返った `next_cursor` を呼び出し側で保存し、次回はその値を `cursor` に設定する。
+CLI は状態を保存しない。DB は不要で、接続先・プロジェクト・アカウント別のファイルでもよい。
+
+```bash
+lv activity changes --project OPS --cursor "$cursor" --limit 50 -f json
+```
+
+- 各ページの処理成功後にだけ `next_cursor` を保存する。`changes` が空でも更新し、`has_more` が true なら新しいカーソルで続行する。
+- 失敗したら保存済みのカーソルから再試行し、`activity_ids` で重複を除く。勝手に再初期化しない。
+- 件数制限は課題数ではなく活動数。同じ課題が別ページにも現れる。直近の閲覧可能な活動が対象で、一括更新などは含まれない。完全な監査履歴として扱わない。
+
 ## ウォッチ（CLI 直接操作）
 
-ウォッチ課題は担当ではないが自分の仕事に影響する課題。スキル（my-week, my-next 等）で自動表示されるが、CLI で直接操作も可能:
+ウォッチ課題は担当外でも自分の仕事に影響する課題。スキル（my-week, my-next 等）で自動表示されるが、CLI で直接操作も可能:
 
 ```bash
 lv watching list me          # 自分のウォッチ一覧
@@ -136,12 +155,11 @@ lv watching mark-as-read <ID> # 既読化
 
 ## 関連課題（CLI 直接操作）
 
-課題間の関連付け。専用スキルはなく CLI で直接操作する。Backlog の非公開 API
-（`/api/v2/issues/{issueKey}/relatedIssues`）を利用しており、レスポンス形式や
-挙動は Backlog による公式な保証がない:
+Backlog の[関連課題 API](https://developer.nulab.com/ja/docs/backlog/api/2/remove-related-issue/) を CLI から操作する。
+追加・解除には関連先の課題の数値 ID を使う。解除しても課題自体は削除されない。
 
 ```bash
 lv issue related list PROJ-123              # 関連課題一覧
 lv issue related add PROJ-123 456789         # 関連課題を追加（数値の課題 ID）
-lv issue related remove PROJ-123 789012      # 関連課題を削除（関連 ID）
+lv issue related remove PROJ-123 789012      # 関連付けを解除（関連先の課題 ID）
 ```

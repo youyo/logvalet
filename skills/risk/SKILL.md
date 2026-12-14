@@ -80,10 +80,9 @@ lv issue stale -k PROJECT_KEY --days DAYS [--exclude-status "STATUS1,STATUS2"] -
 Watch CLI が利用可能な場合、以下も並列で取得する:
 
 ```bash
-lv watching list --user-id me -f json
+lv watching list me -f json
 ```
 
-Watch CLI（M17）が未実装の場合、このステップはスキップする。
 
 The materials provide:
 
@@ -185,7 +184,7 @@ Combine the three data sources to evaluate risk across dimensions:
 ### 👁 ウォッチ課題に関連するリスク
 
 自分がウォッチしている課題のうち、上記リスク項目に該当するものがあれば個別に提示する。
-ウォッチ課題は担当ではないが、進捗や状態が自分の仕事に影響する（依存先、レビュー待ち等）。
+ウォッチ課題は担当外でも、進捗や状態が自分の仕事に影響する（依存先、レビュー待ち等）。
 
 1. **[課題キー] <課題サマリー>**
    - 担当者: <UserName>
@@ -231,7 +230,7 @@ After the user reviews the report, they can:
 - `project blockers` と `issue stale` は詳細根拠として活用
 - リスクレベル評価は mechanical ではなく contextual — コメント数・期限までの残日数・プロジェクト規模を考慮する
 - ウォッチ課題のリスク評価は、ウォッチ一覧の課題キーを `project health` / `project blockers` / `issue stale` の結果と突合して行う
-- Watch CLI（M17）が未実装の場合、ウォッチ関連セクションはスキップし、プロジェクト全体のリスク評価のみ実施する
+- ウォッチ一覧は既定20件。必要に応じて `--offset 20`, `--offset 40` と空になるまで進める。取得失敗・途中終了時は未確認分を「なし」と扱わない。
 
 ---
 
