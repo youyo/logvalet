@@ -118,20 +118,6 @@ Primary auth mode:
   profile's `auth_ref`. Resolution order is flags, then that `tokens.json`
   entry, then the environment variables.
 
-Remote MCP:
-
-- logvalet does not authenticate the caller; run it behind Cloudflare MCP
-  Server Portals
-- Backlog credentials arrive per request as `Authorization: Bearer` and are
-  forwarded unchanged
-- See [remote-mcp-request-contract.md](remote-mcp-request-contract.md)
-
-MCP protocol and storage:
-
-- HTTP uses the official Go SDK in `Stateless=true` mode, including
-  `server/discover` and per-request `_meta`
-- logvalet stores no Backlog tokens; the OAuth token store was removed in v0.40
-
 Useful environment variables:
 
 ```text

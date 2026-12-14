@@ -1,3 +1,5 @@
+> **Historical document.** Logvalet is now CLI-only. Server instructions below no longer apply.
+
 # S15: version negotiation と旧版互換方式の決定 (issue #52)
 
 ## 選択した方式

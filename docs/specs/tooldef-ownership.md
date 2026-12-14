@@ -1,3 +1,5 @@
+> **Historical document.** Logvalet is now CLI-only. Server instructions below no longer apply.
+
 # ToolDef ownership 型一式 (S06)
 
 logvalet re-design (issue #52) の一環として、`internal/mcp` パッケージが

@@ -1,3 +1,5 @@
+> **Historical document.** Logvalet is now CLI-only. Server instructions below no longer apply.
+
 # logvalet Phase 1〜3 実装ロードマップ生成 指示書
 
 ## この文書の目的

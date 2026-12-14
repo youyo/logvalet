@@ -19,7 +19,7 @@ AI に読ませるための機能です。
 3. **優先度が組織の言葉で定義される**
    「低」が何を意味するのかを規約に書き、クローズ候補の検知に使います。
 4. **規約がそのまま AI への指示書になる**
-   `logvalet_project_conventions` MCP ツールが規約と用語集を返すので、
+   `logvalet project conventions show --project KEY`が規約と用語集を返すので、
    AI エージェントは組織のルールを前提に動けます。
 
 ---
@@ -36,8 +36,7 @@ AI に読ませるための機能です。
 | 規約課題 | 規約の正本。説明欄に運用ガイドと YAML を持ち、変更履歴とコメントで規約の議論を残す | 種別「規約」の課題（プロジェクトに 1 件） |
 | 曖昧さ（ambiguity） | 規約に照らして決まっていないこと。案件不明の課題、Lead 不在の案件など | `project health` の `ambiguities` |
 
-同じ用語集は `logvalet project conventions show --project KEY` と
-MCP ツール `logvalet_project_conventions` も返します。人と AI が同じ定義を見るためです。
+同じ用語集は `logvalet project conventions show --project KEY` で取得できます。人と AI が同じ定義を見るためです。
 
 ---
 
@@ -45,7 +44,7 @@ MCP ツール `logvalet_project_conventions` も返します。人と AI が同�
 
 | Linear | logvalet / Backlog | 備考 |
 |---|---|---|
-| Team | なし | Backlog のチーム機能（`lv team`）で補う。複数スペース横断は Portals にスペース毎に MCP サーバーを登録して扱う |
+| Team | なし | Backlog のチーム機能（`lv team`）で補う。スペースごとに `--profile` を切り替える |
 | Project | 案件 = カテゴリ + 種別「案件」の親課題 | 親課題が Lead・期間・状態・説明テンプレートを持つ |
 | Issue | 課題 | 案件カテゴリをちょうど 1 つ持ち、案件親課題の子課題にする |
 | Initiative | `conventions.yaml` 内の順序付きリスト | Backlog 側に横断プロジェクトは作らない |
@@ -157,8 +156,6 @@ logvalet issue create --project-key PROJ --summary "ログ基盤の移行" --eng
 案件カテゴリが 0 個や 2 個以上になると stderr に警告が出ますが、
 書き込みも exit code も変わりません。規約は運用を止めるためのものではないからです。
 
-MCP からも同じことができます（`logvalet_issue_create` の `engagement` パラメータ）。
-
 ### 曖昧さを見る
 
 ```bash
@@ -190,7 +187,7 @@ logvalet project health PROJ
 2. Backlog 上で規約課題の説明欄を直接編集する
 
 どちらでも変更履歴は Backlog の更新履歴に残り、議論は課題のコメントで行えます。
-読み出し側（`conventions show`、MCP、`--engagement` の解決）は常に規約課題を見ます。
+読み出し側（`conventions show`、`--engagement` の解決）は常に規約課題を見ます。
 
 ```bash
 # 規約課題から現在の規約を読み出す
@@ -229,4 +226,4 @@ Backlog API と logvalet の設計上、次の制約があります。
   もう一度 apply すれば成功済みは `unchanged` になり、残りが適用されます
 - **同名のカテゴリ・課題種別・状態が 2 件以上ある**と、どれを更新すべきか決まらないため
   apply は書き込み前にエラーで止まります
-- **apply は MCP に出していません**。一括更新には人の承認を挟む方針です
+- **apply は書き込みを伴います**。一括更新には人の承認を挟む方針です
