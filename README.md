@@ -153,6 +153,17 @@ This enables completion for both `logvalet` and `lv`.
 | `watching mark-as-read <WATCHING-ID>` | Mark watching as read |
 | `version` | Show version information |
 
+### Incremental issue changes
+
+```bash
+logvalet activity changes --project OPS --init
+logvalet activity changes --project OPS --cursor "$cursor" --limit 50
+```
+
+`--init` returns an empty page at the latest activity. Set `cursor` to the returned `next_cursor`. Save each new cursor only after successful processing, even for an empty page. Repeat while `has_more` is true. Keep separate cursors per Backlog origin, project key and account; the CLI checks origin and project and stores no checkpoint.
+
+Each page consumes 1–98 activities at most (default 98), oldest first. Changes are grouped by issue **within that page**, with `issue_key`, `url`, `activity_ids`, comment count and reported `changed_fields`. Direct issue events (types 1–4 with a usable `key_id`) are included. Other events, including bulk edits, advance the cursor without producing entries. This is a feed of visible recent activity, not a complete audit log. Deduplicate retries by activity ID.
+
 ## AI Analysis Commands
 
 Phase 1 added a set of AI-oriented analysis commands for project insight and decision support:

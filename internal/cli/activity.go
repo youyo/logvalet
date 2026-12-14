@@ -11,9 +11,10 @@ import (
 
 // ActivityCmd は activity コマンド群のルート。
 type ActivityCmd struct {
-	List   ActivityListCmd   `cmd:"" help:"list activities"`
-	Digest ActivityDigestCmd `cmd:"" help:"generate activity digest"`
-	Stats  ActivityStatsCmd  `cmd:"" help:"show activity statistics (by type, actor, date, hour, patterns)"`
+	Changes ActivityChangesCmd `cmd:"" help:"read incremental issue changes from a project activity cursor"`
+	List    ActivityListCmd    `cmd:"" help:"list activities"`
+	Digest  ActivityDigestCmd  `cmd:"" help:"generate activity digest"`
+	Stats   ActivityStatsCmd   `cmd:"" help:"show activity statistics (by type, actor, date, hour, patterns)"`
 }
 
 // ActivityListCmd は activity list コマンド（spec §14.12）。
