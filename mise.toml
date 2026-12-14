@@ -25,18 +25,10 @@ run = ["mise run vet", "mise run test"]
 description = "Remove build artifacts"
 run = "rm -f logvalet"
 
-[tasks."mcp:start"]
-description = "Start MCP server (local, no auth)"
-run = "go run ./cmd/logvalet/ mcp-stdio"
-
-[tasks."mcp:start-auth"]
-description = "Start MCP server over Streamable HTTP with API key auth (requires LOGVALET_MCP_API_KEY, 32+ chars)"
-run = "go run ./cmd/logvalet/ mcp --auth-mode=apikey"
-
 [tasks."docker:build"]
 description = "Build Docker image"
 run = "docker build -t logvalet ."
 
 [tasks."docker:run"]
-description = "Run Docker container (requires env vars)"
-run = "docker run -p 8080:8080 logvalet"
+description = "Show CLI help in Docker"
+run = "docker run --rm logvalet --help"

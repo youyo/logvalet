@@ -4,6 +4,8 @@
 
 薄い API ラッパーではありません。主な目的は、Backlog のデータを Claude Code・Codex などのコーディングエージェントが利用しやすい**安定した・コンパクトな・機械可読なダイジェスト JSON** に変換することです。
 
+Logvalet は CLI 専用です。`mcp` と `mcp-stdio` は廃止しました。リモート MCP は独立した認証設定を持つ別サービス [Logbutler](https://github.com/youyo/logbutler) を参照してください。
+
 ## インストール
 
 ### Homebrew
@@ -153,7 +155,6 @@ end
 | `watching update <WATCHING-ID>` | ウォッチのメモ更新 |
 | `watching delete <WATCHING-ID>` | ウォッチ削除 |
 | `watching mark-as-read <WATCHING-ID>` | ウォッチ既読化 |
-| `mcp` | MCP サーバー起動（Streamable HTTP） |
 
 ## AI 分析コマンド
 
@@ -530,246 +531,6 @@ logvalet watching delete 2997876
 logvalet watching mark-as-read 2997876
 ```
 
-## MCP サーバー
-
-logvalet は Model Context Protocol (MCP) サーバーとして実行できます。次の2コマンドから用途に合う方を選びます:
-
-- `logvalet mcp-stdio` はローカルクライアント向けに stdio を提供し、選択した CLI の Backlog 資格情報をそのまま使用します。共通フラグ `--profile`、`--api-key`、`--space` に対応します。
-- `logvalet mcp` はリモートクライアント向けに Streamable HTTP を提供し、呼び出し元の Backlog 資格情報を転送します。詳細は [利用経路](#利用経路) を参照してください。
-
-```bash
-# ローカル MCP（stdio、CLI 資格情報を使用）
-logvalet mcp-stdio --profile default
-
-# リモート MCP（HTTP、Backlog 資格情報はリクエストごとに受け取る）
-logvalet mcp
-
-# カスタムホストとポート指定
-logvalet mcp --host 0.0.0.0 --port 9000
-```
-
-MCP サーバーは **71 個のツール** を提供し、CLI の全サブコマンドに対応する MCP ツールが存在します。CLI と同等のオプションをサポートしており、パラメータ名は `snake_case` に変換されて JSON Schema として型付けされます。
-
-領域別の代表的なツール:
-
-- **課題**: `logvalet_issue_{get,list,create,update,context,stale,timeline,triage_materials}`, `logvalet_issue_comment_{list,add,update}`, `logvalet_issue_attachment_{list,get,download,delete}`, `logvalet_issue_related_{list,add,delete}`（Backlog 非公開 API）
-- **プロジェクト**: `logvalet_project_{get,list,blockers,health}`, `logvalet_user_workload`
-- **ダイジェスト**: `logvalet_digest`, `logvalet_digest_unified`, `logvalet_digest_{weekly,daily}`, `logvalet_space_digest`, `logvalet_activity_digest`, `logvalet_document_digest`
-- **ドキュメント**: `logvalet_document_{get,list,tree,create}`
-- **メタ情報**: `logvalet_meta_{statuses,categories,issue_types,version,custom_field}`
-- **ユーザー / チーム**: `logvalet_user_{me,list,get,activity}`, `logvalet_team_{list,get,project}`
-- **スペース / 共有ファイル**: `logvalet_space_{info,disk_usage}`, `logvalet_shared_file_{list,get,download}`
-- **スター / ウォッチ**: `logvalet_star_add`, `logvalet_watching_{list,count,get,add,update,delete,mark_as_read}`
-- **アクティビティ**: `logvalet_activity_{list,stats}`
-- **複合ツール**: `logvalet_my_tasks`
-
-Claude Desktop の設定または Claude Code のスキル設定で MCP サーバーを設定し、logvalet をツールとして使用できます。
-
-### バイナリダウンロードのサイズ上限
-
-バイナリダウンロード系ツール `logvalet_issue_attachment_download` と `logvalet_shared_file_download` は、ファイル内容を base64 エンコードした文字列として JSON レスポンスに含めて返します。MCP レスポンスが肥大化しクライアント側で打ち切られるのを防ぐため、以下の上限を設けています:
-
-- **最大サイズ: 20 MB**。制限は Backlog HTTP クライアント層で適用され、レスポンスの `Content-Length` が 20 MB を超える場合は 1 バイトも読み込む前にエラーで早期失敗します。
-- 20 MB を超えるファイルは CLI を利用してください: `logvalet issue attachment download <KEY> <ID> --output <path>` または `logvalet shared-file download --project <PROJECT> <FILE-ID> --output <path>`
-
-### MCP ツールの annotation 分類
-
-logvalet MCP サーバーは全 71 ツールに [MCP ToolAnnotations](https://spec.modelcontextprotocol.io/specification/2025-03-26/server/tools/#tool-annotations) を付与しています。
-Claude Desktop / Claude Code はこのヒントを参照してツールの自動実行可否や確認ダイアログの表示を決定します。
-
-| カテゴリ | 件数 | 対象ツール例 | 挙動 |
-|---|---|---|---|
-| Read-only | 59 | `*_list`, `*_get`, `*_stats`, `*_health`, `*_digest`, `*_download`, `issue_related_list` 等 | 確認ダイアログなしで自動実行 |
-| Write 非冪等 | 4 | `issue_create`, `issue_comment_add`, `document_create`, `issue_attachment_upload` | 通常の書き込み確認 |
-| Write 冪等 | 8 | `issue_update`, `issue_comment_update`, `star_add`, `watching_add/update/mark_as_read`, `space_use`, `issue_related_add` | 通常の書き込み確認 |
-| Destructive | 4 | `watching_delete`, `issue_attachment_delete`, `space_disconnect`, `issue_related_delete` | 強い確認ダイアログを表示 |
-
-> **注意**: annotations はクライアントへの**ヒント**であり、サーバー側のアクセス制御ではありません。
-> annotation を変更した場合、Claude Desktop/Code のコネクタを一度切断して再接続することで新しい設定が反映されます。
-> セキュリティはバックエンドの API キーまたは OAuth スコープで担保されます。
-
-### stdio トランスポート（Claude Desktop 向け）
-
-`logvalet mcp-stdio` は stdio トランスポートで MCP サーバーを起動します。MCP 認証はなく、選択した CLI の Backlog 資格情報をそのまま使います。共通フラグの `--profile`、`--api-key`、`--space` は stdio でも有効です。HTTP サーバーを立てずにローカル MCP クライアントと通信できるため、Claude Desktop との統合に適しています。
-
-**方法 1: `configure` でプロファイルを事前設定する（推奨）**
-
-```bash
-# 一度だけ実行してプロファイルを作成
-logvalet configure --init-profile default --init-space YOUR_SPACE --init-api-key YOUR_API_KEY
-
-# Claude Desktop が自動起動するので手動実行は不要
-logvalet mcp-stdio
-logvalet mcp-stdio --profile default
-```
-
-Claude Desktop の設定例 (`~/Library/Application Support/Claude/claude_desktop_config.json`):
-
-```json
-{
-  "mcpServers": {
-    "logvalet": {
-      "command": "/absolute/path/to/logvalet",
-      "args": ["mcp-stdio", "--profile", "default"]
-    }
-  }
-}
-```
-
-**方法 2: 環境変数で直接 API キーを渡す（configure 不要）**
-
-```bash
-LOGVALET_API_KEY=your-api-key LOGVALET_SPACE=your-space logvalet mcp-stdio
-```
-
-Claude Desktop の設定例（`env` キーでシークレットを安全に渡す）:
-
-```json
-{
-  "mcpServers": {
-    "logvalet": {
-      "command": "/absolute/path/to/logvalet",
-      "args": ["mcp-stdio"],
-      "env": {
-        "LOGVALET_API_KEY": "your-api-key",
-        "LOGVALET_SPACE": "your-space"
-      }
-    }
-  }
-}
-```
-
-**方法 3: フラグで直接指定**
-
-```bash
-logvalet mcp-stdio --api-key YOUR_API_KEY --space YOUR_SPACE
-```
-
-Claude Desktop の設定例:
-
-```json
-{
-  "mcpServers": {
-    "logvalet": {
-      "command": "/absolute/path/to/logvalet",
-      "args": ["mcp-stdio", "--api-key", "YOUR_API_KEY", "--space", "YOUR_SPACE"]
-    }
-  }
-}
-```
-
-> **セキュリティ注意**
->
-> stdio モードでは MCP クライアントが選択されたプロファイルのトークンをそのまま使って Backlog API を呼び出します。
-> 次のいずれも守ってください:
->
-> - 専用プロファイルを作成し、必要最小限の権限を持つ Backlog API キーを設定する
-> - 信頼できる MCP クライアントのみ起動コマンドに登録する
-> - チーム共有マシンでは利用しない
->
-> **注意**: stdio モードでは `logvalet_issue_attachment_upload` の `file_paths` パラメータは使用できません。代わりに `file_content_base64` を使用してください。
-
-### 利用経路
-
-logvalet の利用経路は3つあります。重要な違いは Backlog 資格情報がどこから来るかです。
-
-| 経路 | コマンド | 誰が呼ぶか | Backlog 資格情報 |
-|---|---|---|---|
-| CLI | `logvalet ...` | ローカル利用者が対話的に | 設定・env・フラグの API キーまたはアクセストークン |
-| ローカル MCP | `logvalet mcp-stdio` | 同一マシン上の MCP クライアント | CLI と同じ（サーバー側の資格情報） |
-| リモート MCP | `logvalet mcp` | HTTP 経由のリモート MCP クライアント | リクエストごとの `Authorization: Bearer <token>` |
-
-`LOGVALET_API_KEY` と `--api-key` は CLI・stdio 経路専用です。リモート HTTP 経路は
-サーバー側の Backlog 資格情報を一切使いません。
-
-### 認証の2層
-
-次の2つの問いは別の層であり、答える主体も異なります。混同しないでください。
-
-1. **誰が MCP サーバーを呼べるか**。CLI と stdio ではバイナリを実行できる人であり、
-   OS の管轄です。リモート HTTP では logvalet 自身は呼び出し元を一切認証しません。
-   [リモート MCP サーバーの保護](#リモート-mcp-サーバーの保護) を参照してください。
-2. **誰の Backlog 権限で API を叩くか**。常に Backlog 資格情報の背後にある本人です。
-   CLI と stdio では設定した API キーまたはアクセストークン、リモート HTTP では
-   リクエストに載った Bearer トークンで、logvalet はそれを Backlog API へそのまま
-   転送します。logvalet はトークンを保存もリフレッシュもしません。
-
-有効な `Authorization: Bearer` ヘッダーが無いリモート HTTP リクエストは、読み取りも
-書き込みも一切できません。サーバーは `401` のエラーエンベロープを返し、Backlog が
-拒否したトークンは tool error として表面化します。
-
-### リモート MCP サーバーの保護
-
-サポート対象の構成は、`logvalet mcp` を
-[Cloudflare MCP Server Portals](https://developers.cloudflare.com/cloudflare-one/access-controls/ai-controls/mcp-portals/)
-の背後に置くことです。Portals が ID プロバイダーで利用者ごとに認証し、その利用者の
-Backlog OAuth アクセストークンを `Authorization: Bearer` として注入します。
-Backlog スペースごとに MCP サーバーを個別に登録します。
-
-エンドポイントを直接公開することもでき、その場合も有効な Backlog トークン無しには
-何もできません。それでも前段なしの公開は推奨しません。利用者ごとのアクセス制御・
-監査ログ・tool 許可リストはいずれも Portals 側の機能であり、logvalet 単体では
-提供しないためです。
-
-手順の詳細は
-[plans/mcp-portals-poc-handbook.md](plans/mcp-portals-poc-handbook.md)、
-HTTP エンドポイントのリクエスト契約は
-[docs/specs/remote-mcp-request-contract.md](docs/specs/remote-mcp-request-contract.md)
-を参照してください。
-
-### 設定リファレンス
-
-CLI・stdio 経路:
-
-| 変数 | フラグ | 説明 |
-|---|---|---|
-| `LOGVALET_API_KEY` | `--api-key` | Backlog API キー |
-| `LOGVALET_ACCESS_TOKEN` | `--access-token` | Backlog アクセストークン（API キーと排他） |
-| `LOGVALET_BASE_URL` | `--base-url` | Backlog ベース URL |
-| `LOGVALET_SPACE` | `--space` / `-s` | Backlog スペース名 |
-| `LOGVALET_PROFILE` | `--profile` / `-p` | 使用する設定プロファイル |
-| `LOGVALET_CONFIG` | `--config` / `-c` | 設定ファイルのパス |
-
-リモート HTTP 経路:
-
-| 変数 | フラグ | 説明 |
-|---|---|---|
-| `LOGVALET_BASE_URL` | `--base-url` | 転送するトークンが対象とする Backlog ベース URL |
-| - | `--host` | listen ホスト（既定 `127.0.0.1`） |
-| - | `--port` | listen ポート（既定 `8080`） |
-
-エンドポイントは `POST /mcp`（Streamable HTTP、Bearer 必須）と
-`GET /healthz`（資格情報不要）です。
-
-例:
-
-```bash
-# CLI
-logvalet --api-key=your-api-key-here --space=example-space issue get EXAMPLE-1
-
-# ローカル MCP（stdio）
-logvalet mcp-stdio --api-key=your-api-key-here --space=example-space
-
-# リモート MCP（HTTP）
-logvalet mcp --base-url=https://example-space.backlog.com
-```
-
-> 呼び出し元の認証オプション（`--auth-mode`、`--auth-api-key`、`X-Logvalet-*`
-> ヘッダー）と内蔵 OAuth コールバックは v0.40 で廃止しました。一覧は CHANGELOG を
-> 参照してください。
-
-### タスクランナー（mise）
-
-```bash
-mise run build              # バイナリビルド
-mise run test               # 全テスト実行
-mise run test:integration   # 統合テスト実行
-mise run vet                # go vet 実行
-mise run lint               # vet + test 実行
-mise run mcp:start          # MCP サーバー起動（ローカル）
-mise run docker:build       # Docker イメージビルド
-```
-
 ## 安全性
 
 書き込み操作は `--dry-run` でリクエストペイロードを確認してから実行できます:
@@ -815,7 +576,7 @@ CLI バイナリは別途インストールが必要です（上記「インス�
 
 ### 旧インストールからの移行
 
-`npx skills add youyo/logvalet` や `/plugin install logvalet@<旧>` で導入していた場合は、先に旧版をアンインストールしてから上記の `claude-plugins` マーケットプレース経由で再インストールしてください。スキルは本リポジトリから直接配布しなくなりました — 本リポジトリは CLI バイナリと MCP サーバー実装に集中します。
+`npx skills add youyo/logvalet` や `/plugin install logvalet@<旧>` で導入していた場合は、先に旧版をアンインストールしてから上記の `claude-plugins` マーケットプレース経由で再インストールしてください。スキルは本リポジトリから直接配布しなくなりました — 本リポジトリは CLI バイナリに集中します。
 
 ## ライセンス
 

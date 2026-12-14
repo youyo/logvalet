@@ -1,3 +1,5 @@
+> **Historical document.** Logvalet is now CLI-only. Server instructions below no longer apply.
+
 # リモート MCP リクエスト契約
 
 `logvalet mcp`（Streamable HTTP）のリクエスト契約。v0.40 で

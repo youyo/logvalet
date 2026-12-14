@@ -1,3 +1,5 @@
+> **Historical document.** Logvalet is now CLI-only. Server instructions below no longer apply.
+
 # スパイク調査: modelcontextprotocol/go-sdk v1.7.0 実測レポート
 
 - 調査日: 2026-07-28（実行日 2026-07-30）

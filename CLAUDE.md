@@ -44,7 +44,6 @@ internal/
   digest/        — Digest ビルダー
   domain/        — ドメインモデル
   e2e/           — 実 API を使う E2E（build tag: e2e）
-  mcp/           — MCP サーバー + ToolRegistry
   render/        — 出力フォーマッタ（JSON/YAML/MD/Text）
   version/       — バージョン情報（GoReleaser ldflags）
   util/          — 汎用ヘルパー
@@ -76,7 +75,7 @@ v3 で以下のスキルが利用可能:
 - `logvalet-my-next` — 次のタスク・優先順位
 - `logvalet-issue-create` — 課題作成ワークフロー
 
-規約導入済みプロジェクトでは、作業前に `logvalet_project_conventions` で
+規約導入済みプロジェクトでは、作業前に `logvalet project conventions show --project KEY` で
 運用規約と用語集を読む（`skills/logvalet/SKILL.md` 参照）。
 
 インストール: `npx skills add youyo/logvalet`

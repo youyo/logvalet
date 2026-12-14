@@ -4,7 +4,7 @@ description: >
   Search Backlog documents by keyword within a space: runs lv document search and presents
   results as a snippet-based digest — title, project, and a relevant excerpt from each document.
   TRIGGER when: user says "ドキュメント検索", "document search", "資料を探して",
-  "ドキュメントを探して", "Backlog ドキュメント検索", "wiki 検索", "ドキュメントを検索",
+  "ドキュメントを探して", "Backlog ドキュメント検索", "ドキュメントを検索",
   "document を検索", "search documents", "find documents", "資料検索",
   "ドキュメントから探して", "document を探したい", "ドキュメントで調べて",
   "search backlog docs", "find in documents", "ドキュメント一覧から探す",
@@ -84,24 +84,9 @@ Found 5 document(s) matching "OAuth". (possibly more — use --offset to paginat
 
 ---
 
-## MCP tool (alternative to CLI)
-
-```
-logvalet_document_search
-  keyword:      string   (required)
-  project_keys: string[] (optional)
-  sort:         string   (optional) — created | updated
-  order:        string   (optional) — asc | desc
-  count:        number   (optional, default 100)
-  offset:       number   (optional, default 0)
-  detail:       string   (optional, default "snippet") — snippet | meta | full
-```
-
----
-
 ## Tips
 
 - **Cross-project search**: Omit `--project` to search all projects in the current space (default)
 - **Pagination**: If `possibly_more=true`, use the `next_offset` value from the response as `--offset N` to get the next page. Example: if `next_offset=50`, run `lv document search "keyword" --count 50 --offset 50`
 - **Keyword scope**: Backlog searches document content (title and body). Use specific technical terms for best results
-- **Multi-space**: When multiple Backlog spaces are connected, results are per-space (fan-out). Each space returns its own digest
+- **Multi-space**: Choose one configured profile per invocation, e.g. `logvalet --profile work document search "OAuth"`. For multiple spaces, run separately and label results by profile.
