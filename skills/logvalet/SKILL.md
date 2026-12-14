@@ -16,27 +16,14 @@ description: >
 
 logvalet プラグインの全スキルの使い方・組み合わせ・ワークフローを案内する。
 
-## 認証・MCP の前提
+## CLI と認証の前提
 
-利用経路は3つあり、違いは Backlog 資格情報の出所にある。
+各スキルはローカルの logvalet CLI で実行する。例の `lv` が使えない場合は `logvalet` に置き換える。
+Backlog の API キーまたはアクセストークンを使う。未設定なら `logvalet configure` で設定し、
+秘密情報は会話やコマンド例に貼らない。
 
-- CLI (`lv ...`) と stdio (`mcp-stdio`) はサーバー側の資格情報を使う。
-  設定・env・フラグの API キーまたはアクセストークンで、呼び出せるのはバイナリを
-  実行できるローカル利用者に限られる。
-- Remote HTTP (`mcp`) は呼び出し元を認証しない。Backlog 資格情報はリクエストごとの
-  `Authorization: Bearer <token>` で受け取り、logvalet はそれをそのまま Backlog API に
-  渡す（Bearer passthrough）。トークンの保存・リフレッシュは行わない。
-
-Remote HTTP はサポート構成として Cloudflare MCP Server Portals の背後に置く。
-Portals が利用者を認証し、その利用者の Backlog OAuth トークンを Bearer で注入する。
-利用者ごとのアクセス制御・監査ログ・tool 許可リストは Portals 側の機能で、
-logvalet 単体では提供しない。
-
-複数の Backlog スペースは logvalet 内では扱わず、スペース毎に MCP サーバーを立てて
-Portals に登録する。
-
-v0.40 で `--auth-mode`・`--auth-api-key`・`X-Logvalet-*` ヘッダーと内蔵 OAuth
-コールバックを廃止した。
+1 回の実行で扱うのは 1 スペース。プロファイルを切り替える場合は、作業前に
+`logvalet --profile work user me` で利用者を確認し、以降も同じ `--profile` を指定する。
 
 ## 運用規約（conventions）を先に読む
 
@@ -45,7 +32,7 @@ v0.40 で `--auth-mode`・`--auth-api-key`・`X-Logvalet-*` ヘッダーと内�
 組織の言葉の定義そのものであり、それを知らずに提案すると規約に反した助言になる。
 
 ```
-logvalet_project_conventions(project_key="PROJ")
+logvalet project conventions show --project PROJ
 ```
 
 返り値の `adopted` が false なら規約未導入なので、従来どおり進めてよい。
@@ -57,19 +44,19 @@ true なら `conventions` と `glossary` が返るので、次を前提にする
   一般論ではなくこの定義で判断する
 - 案件は必ずいずれかの Initiative に属する
 
-課題を起票するときは `engagement` パラメータを使う。案件名 1 つで
+課題を起票するときは `--engagement` オプションを使う。案件名 1 つで
 案件カテゴリと親課題の両方が設定される。
 
 ```
-logvalet_issue_create(project_key="PROJ", summary="...", engagement="顧客A 基盤更改", ...)
+logvalet issue create --project-key PROJ --summary "構成図の更新" --engagement "顧客A 基盤更改" --dry-run
 ```
 
 `/logvalet:health` の `ambiguities` は「規約に照らして決まっていないこと」で、
 案件不明の課題・Lead 不在の案件・クローズ候補などが挙がる。
 規約導入済みプロジェクトのレビューでは必ず確認する。
 
-規約の変更（apply）は書き込みを伴うため MCP からは行えない。
-CLI の `logvalet project apply` を人が実行する。
+規約の変更は書き込みを伴う。`logvalet project apply --file conventions.yaml --dry-run` で
+変更内容を確認し、実際の適用は人が行う。
 
 ## スキル一覧
 
@@ -80,6 +67,7 @@ CLI の `logvalet project apply` を人が実行する。
 | `/logvalet:my-week` | 今週の担当タスク＋ウォッチ課題 | 「今週何やるんだっけ」 |
 | `/logvalet:my-next` | 直近の担当タスク＋ウォッチ課題 | 「明日何すればいい？」 |
 | `/logvalet:decisions` | 過去の意思決定ログ | 「なぜこうなったか経緯を知りたい」 |
+| `/logvalet:document-search` | ドキュメントの横断検索 | 「設計資料を探して」 |
 
 ### 🔍 分析・診断（状態評価）
 | スキル | 用途 | いつ使う |
@@ -109,7 +97,7 @@ CLI の `logvalet project apply` を人が実行する。
 2. `/logvalet:my-next` → 今日・明日の具体的なタスク
 
 ### 📋 プロジェクトレビュー
-0. `logvalet_project_conventions` → 運用規約と用語を確認（導入済みなら必須）
+0. `logvalet project conventions show --project PROJECT` → 運用規約と用語を確認（導入済みなら必須）
 1. `/logvalet:health PROJECT` → 全体の健全性スコア（`ambiguities` を含む）
 2. `/logvalet:risk PROJECT` → リスク評価と推奨アクション
 3. `/logvalet:intelligence PROJECT` → アクティビティの偏り・異常
