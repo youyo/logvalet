@@ -1,5 +1,20 @@
 # Changelog
 
+## v0.41.0 (2026-12-14)
+
+### Breaking Changes
+
+- Logvalet を CLI 専用に変更し、HTTP / stdio の MCP サーバーを削除。MCP を利用する場合は
+  別サービスの Logbutler に移行してください。CLI の認証は引き続き利用できます。
+
+### 追加
+
+- Backlog のプロジェクトの直近の活動から差分を取得する `lv activity changes` を追加。
+  初回は `lv activity changes --project OPS --init` でカーソルを取得し、次回は
+  `lv activity changes --project OPS --cursor TOKEN` の `TOKEN` に前回のカーソルを指定します。
+  カーソルは呼び出し側で保存するため、Logvalet に DB は不要です。過去の全履歴の再取得は保証しません。
+- `lv activity changes` の初期化と差分取得を CLI の E2E テストに追加。
+
 ## v0.40.1 (2026-12-14)
 
 - Go を 1.26.12 に更新。

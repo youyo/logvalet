@@ -156,6 +156,17 @@ end
 | `watching delete <WATCHING-ID>` | ウォッチ削除 |
 | `watching mark-as-read <WATCHING-ID>` | ウォッチ既読化 |
 
+### 前回以降の課題の変更
+
+```bash
+logvalet activity changes --project OPS --init
+logvalet activity changes --project OPS --cursor "$cursor" --limit 50
+```
+
+`--init` は最新の活動を起点に空の結果を返します。返された `next_cursor` を変数 `cursor` に設定します。以後は空のページでも処理に成功してからカーソルを更新し、`has_more` が true の間は続けて取得します。接続先・プロジェクトキー・アカウントごとに呼び出し側で保存してください。CLI は接続先とプロジェクトだけを照合し、進捗を保存しません。
+
+1ページで消費する活動数の上限は1〜98件（既定98件）です。古い順に取得し、ページ内で課題ごとに `issue_key`、`url`、`activity_ids`、コメント数、報告された変更項目 `changed_fields` を返します。対象は `key_id` を特定できる種別1〜4のみです。一括更新など他の活動はカーソルだけ進めます。参照できる最近の活動が対象で、完全な監査履歴ではありません。再試行時は活動IDで重複を除いてください。
+
 ## AI 分析コマンド
 
 Phase 1 で、プロジェクトの洞察と意思決定支援のための AI 指向分析コマンドが追加されました:
