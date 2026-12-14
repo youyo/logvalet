@@ -11,7 +11,7 @@
 
 ## 技術スタック
 
-- Go 1.26.1（mise で管理）
+- Go 1.26.12（mise で管理）
 - CLI フレームワーク: [Kong](https://github.com/alecthomas/kong)
 - リリース: GoReleaser + GitHub Actions
 - 配布: GitHub Releases + Homebrew tap (`youyo/homebrew-tap`)

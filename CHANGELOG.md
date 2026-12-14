@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.40.1 (2026-12-14)
+
+- Go を 1.26.12 に更新。
+- MCP Go SDK を 1.9.1 に更新し、Kong などの依存も更新。
+- ローカルの Backlog スタブを使う MCP HTTP の E2E テストを GitHub Actions に追加。
+
 ## v0.40.0 (2026-09-11)
 
 ### Breaking Changes

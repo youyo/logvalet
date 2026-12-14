@@ -39,6 +39,18 @@ jobs:
       - name: go test
         run: go test ./...
 
+      - name: Set up Node.js for API tests
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Test MCP HTTP end to end (local fixture)
+        working-directory: e2e
+        run: |
+          npm ci --ignore-scripts
+          npm test
+
   dependabot-auto-merge:
     name: dependabot-auto-merge
     needs: test
