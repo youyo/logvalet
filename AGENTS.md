@@ -1,10 +1,13 @@
 # AGENTS.md
 
+このリポジトリで作業するエージェントへの指示。
+
 ## プロジェクト概要
 
 `logvalet` は Backlog 向けの LLM-first CLIです。Backlog REST API の薄いラッパーではなく、Claude Code や Codex などのエージェントが扱いやすい、安定したコンパクトな JSON digest を返すことを主目的にしています。
 
 - モジュール: `github.com/youyo/logvalet`
+- リポジトリ: `github.com/youyo/logvaret`
 - バイナリ: `logvalet`
 - 推奨エイリアス: `lv`
 - 設定ファイル: `~/.config/logvalet/config.toml`
@@ -14,24 +17,47 @@
 
 ## 技術スタック
 
-- Go 1.26.12
+- Go 1.26.12（mise で管理）
 - CLI: Kong
 - OAuth / 認証: `internal/credentials`
 - リリース: GoReleaser, GitHub Actions, Homebrew tap
+- 配布: GitHub Releases + Homebrew tap (`youyo/homebrew-tap`)
 
 ## 主要ディレクトリ
 
 - `cmd/logvalet`: CLI エントリポイント。
 - `internal/cli`: Kong のサブコマンド定義と実行処理。
+- `internal/app`: アプリケーション共通（exit code 等）。
 - `internal/backlog`: Backlog API クライアント、リクエストオプション、mock client。
+- `internal/config`: config.toml ローダー。
+- `internal/conventions`: 運用規約（スキーマ / 検証 / 差分計画 / 適用）。
 - `internal/domain`: Backlog API レスポンスに対応するドメイン型。
 - `internal/digest`: issue / project / document / activity などの agent-friendly digest 生成。
 - `internal/analysis`: stale issue、blocker、health、workload、timeline、triage などの決定論的分析。
 - `internal/credentials`: API key / OAuth credential 解決と token 管理。
 - `internal/render`: JSON / YAML / Markdown / gantt renderer。stdout は機械可読結果用。
+- `internal/version`: バージョン情報（GoReleaser ldflags）。
+- `internal/e2e`: 実 API を使う E2E（build tag: e2e）。
+- `internal/util`: 汎用ヘルパー。
 - `docs/specs`: 仕様・設計メモ。実装とズレている可能性があるため、コードを最終確認する。
-- `plans`: マイルストーン別の実装計画。
+- `plans`: ロードマップ & マイルストーン別の実装計画。
 - `skills`: Claude Code / agent 向け skill 定義。
+
+## 設計仕様
+
+詳細な設計仕様は以下を参照:
+
+- `docs/specs/logvalet_full_design_spec_with_architecture.md` — 完全な設計仕様書
+- `docs/specs/logvalet_SKILL.md` — スキル定義
+- `docs/conventions-guide.md` — 運用規約（conventions）導入ガイド
+- `docs/adr/` — 設計判断の記録（ADR）
+
+規約導入済みプロジェクトでは、作業前に `logvalet project conventions show --project KEY` で運用規約と用語集を読む（`skills/logvalet/SKILL.md` 参照）。
+
+## ロードマップ
+
+`plans/logvalet-roadmap.md` に 12 マイルストーンのロードマップがある。
+各マイルストーンの詳細計画は `plans/logvalet-m{NN}-{slug}.md`。
 
 ## 開発コマンド
 
@@ -109,6 +135,10 @@ logvalet digest --issue PROJ-123
 
 - ユーザー向けの会話は日本語。コミットメッセージも日本語。
 - TDD 前提: 変更前に失敗する/不足を示すテストを書き、Green 後に refactor する。Backlog API は mock client / httptest ベースでテストする。
+- テスト方針:
+  - Backlog API テストは **モックのみ**（interface ベースの Client でモック実装を使用）
+  - Golden test を digest 出力に活用
+  - `go test ./...` が常にパスする状態を維持
 - 全コミットが Conventional Commits（`type(scope): 日本語`）。`plans/*.md` を含むコミットは追加で `Plan: plans/<file>.md` フッターを付ける。
 
 ## 出力・エラー契約
@@ -117,6 +147,21 @@ logvalet digest --issue PROJ-123
 - エラーも stdout に JSON envelope として出す。exit code 定義は `internal/app/exitcode.go` を正とし、`8` は partial failure。
 - 対応 renderer は `json`, `yaml`, `md`, `markdown`, `gantt`。`text` format はない。
 - JSON キーは `snake_case`、Go struct field は `CamelCase` + 明示的 JSON tag。
+- エラーは JSON エンベロープ形式で stdout に出力（spec §9）。
+
+Exit codes:
+
+```
+0  success
+1  generic error
+2  argument / validation error
+3  authentication error
+4  permission error
+5  resource not found
+6  API error
+7  digest generation failed
+10 configuration error
+```
 
 ## 設定・認証の落とし穴
 
