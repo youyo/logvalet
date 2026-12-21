@@ -6,8 +6,7 @@
 
 `logvalet` は Backlog 向けの LLM-first CLIです。Backlog REST API の薄いラッパーではなく、Claude Code や Codex などのエージェントが扱いやすい、安定したコンパクトな JSON digest を返すことを主目的にしています。
 
-- モジュール: `github.com/youyo/logvalet`
-- リポジトリ: `github.com/youyo/logvaret`
+- モジュール: `github.com/youyo/logvalet`（リポジトリ: `github.com/youyo/logvalet`）
 - バイナリ: `logvalet`
 - 推奨エイリアス: `lv`
 - 設定ファイル: `~/.config/logvalet/config.toml`
@@ -38,10 +37,10 @@
 - `internal/render`: JSON / YAML / Markdown / gantt renderer。stdout は機械可読結果用。
 - `internal/version`: バージョン情報（GoReleaser ldflags）。
 - `internal/e2e`: 実 API を使う E2E（build tag: e2e）。
-- `internal/util`: 汎用ヘルパー。
+- `e2e`: CLI の E2E（Node.js。ローカルの Backlog スタブを使う）。
 - `docs/specs`: 仕様・設計メモ。実装とズレている可能性があるため、コードを最終確認する。
-- `plans`: ロードマップ & マイルストーン別の実装計画。
-- `skills`: Claude Code / agent 向け skill 定義。
+- `plans`: ロードマップとマイルストーン別の実装計画（「ロードマップ」節を参照）。
+- `skills`: エージェント向けスキル定義（SKILL.md）。
 
 ## 設計仕様
 
@@ -56,8 +55,8 @@
 
 ## ロードマップ
 
-`plans/logvalet-roadmap.md` に 12 マイルストーンのロードマップがある。
-各マイルストーンの詳細計画は `plans/logvalet-m{NN}-{slug}.md`。
+- `plans/` にロードマップとマイルストーン計画がある。`plans/logvalet-roadmap.md`（最初の MVP。完了し roadmap-v2 に移行済み）、`plans/logvalet-roadmap-v2.md`、`plans/logvalet-roadmap-v3.md`、機能別の `plans/*-roadmap.md`（backlog-oauth / document-search / linear-conventions / mcp-2026-07-28 / multi-space / reliability）。各マイルストーンの詳細計画は主に `plans/logvalet-m{NN}-{slug}.md`（NN は一意でない）。自動命名のファイルも混在する。
+- 各ロードマップのステータスは冒頭の表で確認する。古い計画が実装と食い違うことがあるため、コードとテストを優先する。
 
 ## 開発コマンド
 
@@ -92,7 +91,7 @@ logvalet digest --issue PROJ-123
 - Wiki: list/get/count/tags/history/stars/attachments/shared files。
 - Shared file: list/get/download。
 - Watchings: list/count/get/add/update/delete/mark-as-read。
-- Space/Spaces: single-space config と multi-space registry / fan-out。
+- Space: info / disk-usage / digest（単一スペース。multi-space は v0.40 で削除）。
 
 ## Backlog API クライアントの現状
 
@@ -127,7 +126,6 @@ logvalet digest --issue PROJ-123
 - `Client.ListIssues` は `GET /api/v2/issues` を呼び、`ListIssuesOptions.Keyword` を `keyword` query parameter として送出する。
 - CLI `issue list` は project / assignee / status / keyword / due date / start date / updated date / sort / order / count / offset のフィルタに対応する。
 - 専用の `SearchIssues`, `IssueSearch`, `logvalet_issue_search` は存在せず、課題単体の keyword 検索は既存 list API の拡張として扱う。
-- `docs/specs/logvalet_multi_space_spec.md` には `logvalet_issue_search` の例がありますが、現状は仕様メモだけで実装済み tool ではありません。
 
 スペース全体を単一エンドポイントで横断検索する Backlog API は、公式 API 一覧上は確認できていない。logvalet では `logvalet search <keyword>` として、issue `keyword`、document `keyword`、wiki `keyword` の個別 API を呼び分け、統合 digest を返す。
 
@@ -144,12 +142,12 @@ logvalet digest --issue PROJ-123
 ## 出力・エラー契約
 
 - stdout は機械可読な結果専用。デフォルト format は JSON。警告・ログ・診断は stderr。
-- エラーも stdout に JSON envelope として出す。exit code 定義は `internal/app/exitcode.go` を正とし、`8` は partial failure。
+- エラーも stdout に JSON envelope として出す。
 - 対応 renderer は `json`, `yaml`, `md`, `markdown`, `gantt`。`text` format はない。
 - JSON キーは `snake_case`、Go struct field は `CamelCase` + 明示的 JSON tag。
 - エラーは JSON エンベロープ形式で stdout に出力（spec §9）。
 
-Exit codes:
+Exit codes（正は `internal/app/exitcode.go`）:
 
 ```
 0  success
@@ -160,6 +158,7 @@ Exit codes:
 5  resource not found
 6  API error
 7  digest generation failed
+8  partial failure
 10 configuration error
 ```
 
@@ -179,5 +178,5 @@ Exit codes:
 ## ドキュメントの読み方
 
 - 実行可能な source of truth は `mise.toml`, `go.mod`, `.goreleaser.yaml`, `.github/workflows/*`, 実コード。
-- `README.ja.md` や `CLAUDE.md` には古い記述が混じることがある（例: `cmd/lv`, skill 配布方法, exit code 表）。迷ったら実コードと `README.md` を優先する。
+- README や docs には古い記述が混じることがある。迷ったら実コードと `README.md` を優先する。
 - 仕様書や README よりも実装とテストを優先して確認する。特にロードマップ上の未実装項目が docs に残っていることがある。
