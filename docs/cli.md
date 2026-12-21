@@ -459,7 +459,7 @@ lv issue attachment delete PROJ-123 12345 --dry-run
 
 ## Claude Code Skills
 
-logvalet's Claude Code skills (14 skills covering PM workflows, project health, risk analysis, activity intelligence, issue triage, and periodic digests) are distributed through the [`youyo/claude-plugins`](https://github.com/youyo/claude-plugins) marketplace.
+logvalet's Claude Code skills (15 skills covering PM workflows, project health, risk analysis, activity intelligence, issue triage, and periodic digests) are distributed through the [`youyo/claude-plugins`](https://github.com/youyo/claude-plugins) marketplace.
 
 ### Install
 
