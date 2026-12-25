@@ -1,4 +1,11 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["local>youyo/renovate-config"]
+  "extends": ["local>youyo/renovate-config"],
+  "packageRules": [
+    {
+      "description": "PR の CI で Docker を組み立てるまで、Dockerfile の更新は人がマージする",
+      "matchManagers": ["dockerfile"],
+      "automerge": false
+    }
+  ]
 }
