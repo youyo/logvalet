@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.29
 
-FROM --platform=$BUILDPLATFORM golang:1.26.12-alpine AS builder
+FROM --platform=$BUILDPLATFORM golang:1.27.5-alpine AS builder
 WORKDIR /build
 COPY go.mod go.sum ./
 RUN go mod download
